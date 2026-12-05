@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+netpulse.db
+netpulse.db-*
+netpulse_crud_demo.db

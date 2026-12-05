@@ -1,0 +1,182 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import './App.css'
+
+interface Device {
+  device_id: string
+  name: string
+  device_type: 'router' | 'switch' | 'server'
+  ip_address: string
+  status: 'online' | 'offline'
+}
+
+function App() {
+  const [devices, setDevices] = useState<Device[]>([])
+  const [fullInventory, setFullInventory] = useState<Device[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [deviceType, setDeviceType] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [formMessage, setFormMessage] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const loadDevices = async () => {
+      try {
+        const response = await fetch('/api/devices')
+        if (!response.ok) throw new Error(`Device API returned ${response.status}`)
+        const data: Device[] = await response.json()
+        setDevices(data)
+        setFullInventory(data)
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : 'Unable to load devices')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    void loadDevices()
+  }, [])
+
+  const reloadFilteredDevices = async () => {
+    setLoading(true)
+    setError(null)
+    const params = new URLSearchParams()
+    if (search.trim()) params.set('search', search.trim())
+    if (status) params.set('status', status)
+    if (deviceType) params.set('device_type', deviceType)
+
+    try {
+      const response = await fetch(`/api/devices${params.size ? `?${params}` : ''}`)
+      if (!response.ok) throw new Error(`Device API returned ${response.status}`)
+      setDevices(await response.json())
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to load devices')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void reloadFilteredDevices()
+  }, [search, status, deviceType])
+
+  const counts = useMemo(() => ({
+    total: fullInventory.length,
+    online: fullInventory.filter((device) => device.status === 'online').length,
+    offline: fullInventory.filter((device) => device.status === 'offline').length,
+  }), [fullInventory])
+
+  return (
+    <main className="dashboard">
+      <header className="topbar">
+        <div>
+          <p className="eyebrow">Network Operations</p>
+          <h1>NetPulse</h1>
+        </div>
+        <div className="header-actions">
+          <div className="live-indicator"><span /> Live inventory</div>
+          <button className="add-button" type="button" onClick={() => setShowForm(true)}>+ Add Device</button>
+        </div>
+      </header>
+
+      <section className="summary-grid" aria-label="Device summary">
+        <article className="summary-card"><p>Total Devices</p><strong>{counts.total}</strong></article>
+        <article className="summary-card online"><p>Online Devices</p><strong>{counts.online}</strong></article>
+        <article className="summary-card offline"><p>Offline Devices</p><strong>{counts.offline}</strong></article>
+      </section>
+
+      <section className="inventory" aria-labelledby="inventory-heading">
+        <div className="inventory-header">
+          <div><p className="eyebrow">Fleet</p><h2 id="inventory-heading">Device Inventory</h2></div>
+          {!loading && !error && <span>{devices.length} devices</span>}
+        </div>
+
+        <div className="filter-bar" aria-label="Device filters">
+          <label>Search<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or IP address" /></label>
+          <label>Status<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">All</option><option value="online">Online</option><option value="offline">Offline</option></select></label>
+          <label>Device Type<select value={deviceType} onChange={(event) => setDeviceType(event.target.value)}><option value="">All</option><option value="router">Router</option><option value="switch">Switch</option><option value="server">Server</option></select></label>
+          <button type="button" className="clear-button" onClick={() => { setSearch(''); setStatus(''); setDeviceType('') }}>Clear Filters</button>
+        </div>
+
+        {loading && <p className="state-message">Loading devices…</p>}
+        {!loading && error && <p className="state-message error" role="alert">{error}</p>}
+        {!loading && !error && devices.length === 0 && <p className="state-message">No devices found.</p>}
+
+        {!loading && !error && devices.length > 0 && (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>IP Address</th><th>Status</th></tr></thead>
+              <tbody>{devices.map((device) => (
+                <tr key={device.device_id}>
+                  <td className="device-id">{device.device_id}</td>
+                  <td>{device.name}</td>
+                  <td>{device.device_type}</td>
+                  <td>{device.ip_address}</td>
+                  <td><span className={`status ${device.status}`}>{device.status}</span></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {showForm && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false) }}>
+          <section className="device-modal" role="dialog" aria-modal="true" aria-labelledby="add-device-heading">
+            <div className="modal-header"><div><p className="eyebrow">Fleet</p><h2 id="add-device-heading">Add Device</h2></div><button type="button" className="icon-button" aria-label="Close form" onClick={() => setShowForm(false)}>×</button></div>
+            {formMessage && <p className="form-message success" role="status">{formMessage}</p>}
+            {formError && <p className="form-message error" role="alert">{formError}</p>}
+            <form onSubmit={async (event: FormEvent<HTMLFormElement>) => {
+              event.preventDefault()
+              const formElement = event.currentTarget
+              setSubmitting(true); setFormError(null); setFormMessage(null)
+              const form = new FormData(formElement)
+              const payload = {
+                device_id: String(form.get('device_id') || '').trim(),
+                name: String(form.get('name') || '').trim(),
+                device_type: String(form.get('device_type') || ''),
+                ip_address: String(form.get('ip_address') || '').trim(),
+                status: String(form.get('status') || 'online'),
+              }
+              try {
+                const response = await fetch('/api/devices', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+                const body = await response.json()
+                if (!response.ok) throw new Error(body.detail || 'Unable to register device')
+                setFormMessage(`${payload.device_id} registered successfully`)
+                formElement.reset()
+                await reloadFilteredDevices()
+                const fullResponse = await fetch('/api/devices')
+                if (fullResponse.ok) {
+                  const fullData: Device[] = await fullResponse.json()
+                  setFullInventory(fullData)
+                  setDevices(fullData)
+                  setSearch('')
+                  setStatus('')
+                  setDeviceType('')
+                }
+                window.setTimeout(() => setShowForm(false), 450)
+              } catch (caught) {
+                setFormError(caught instanceof Error ? caught.message : 'Unable to register device')
+              } finally {
+                setSubmitting(false)
+              }
+            }}>
+              <label>Device ID<input name="device_id" required placeholder="RTR-106" /></label>
+              <label>Device Name<input name="name" required placeholder="Chennai-Edge-Router" /></label>
+              <label>Device Type<select name="device_type" required><option value="router">Router</option><option value="switch">Switch</option><option value="server">Server</option></select></label>
+              <label>IP Address<input name="ip_address" required placeholder="192.168.80.10" /></label>
+              <label>Status<select name="status" required><option value="online">Online</option><option value="offline">Offline</option></select></label>
+              <button className="submit-button" type="submit" disabled={submitting}>{submitting ? 'Registering…' : 'Register Device'}</button>
+            </form>
+          </section>
+        </div>
+      )}
+    </main>
+  )
+}
+
+export default App

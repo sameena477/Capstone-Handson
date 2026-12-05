@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NetPulse Hands-on 5 - Submission Evidence</title>
+  <style>
+    :root { color-scheme: light; font-family: "IBM Plex Mono", "Courier New", monospace; }
+    body { margin: 0; background: #eef3f0; color: #18322b; }
+    main { width: min(1100px, calc(100% - 48px)); margin: 24px auto; display: grid; gap: 16px; }
+    section { background: #fff; border: 1px solid #d8e3dd; border-radius: 8px; overflow: hidden; }
+    h1 { margin: 20px 24px 8px; font-family: Georgia, serif; }
+    h2 { margin: 0; padding: 14px 18px; background: #18322b; color: #fff; font-size: 16px; }
+    pre { margin: 0; padding: 18px; white-space: pre-wrap; line-height: 1.6; }
+    .pass { color: #19765a; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NetPulse Hands-on 5 - Submission Evidence</h1>
+
+    <section>
+      <h2>1. Pytest Result</h2>
+      <pre><span class="pass">24 passed</span>, 2 warnings in 4.77s
+
+Pytest includes the FastAPI filter, pagination, 422 validation, tracing, and redaction tests.</pre>
+    </section>
+
+    <section>
+      <h2>2. Idempotent Seed Runs</h2>
+      <pre>First run:
+Inserted: 15
+Skipped: 0
+
+Second run:
+Inserted: 0
+Skipped: 15
+
+Live data:
+15 total devices
+11 online
+4 offline</pre>
+    </section>
+
+    <section>
+      <h2>3. React Production Build</h2>
+      <pre>&gt; npm run build
+
+vite v8.4.1 building client environment for production...
+17 modules transformed.
+dist/index.html  0.45 kB
+CSS and JavaScript assets generated
+<span class="pass">built in 150ms</span></pre>
+    </section>
+
+    <section>
+      <h2>4. Git Commit</h2>
+      <pre>Commit: 15f63ab
+Message: Capstone Hands-on 5: FastAPI dashboard and React UI
+
+SQLite database and node_modules are excluded from Git.</pre>
+    </section>
+  </main>
+</body>
+</html>

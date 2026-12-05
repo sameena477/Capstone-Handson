@@ -1,0 +1,9 @@
+netpulse.db
+netpulse.db-*
+etpulse_crud_demo.db
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/

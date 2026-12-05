@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}NetPulse{% endblock %}</title>
+  <style>
+    :root { --navy:#18324a; --blue:#2f75b5; --pale:#edf3f7; --border:#dbe5ec; --green:#23805a; --red:#a94b43; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--pale); color:#253845; font-family:Georgia,"Times New Roman",serif; }
+    .topbar { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 32px; background:var(--navy); color:#fff; }
+    .topbar a { color:#fff; text-decoration:none; } .brand { font-size:24px; font-weight:700; } nav { display:flex; gap:20px; font-family:Arial,sans-serif; }
+    main { width:min(1180px,calc(100% - 40px)); margin:28px auto; }
+    .page-title { margin-bottom:18px; } .page-title p { margin:0 0 4px; color:#71818c; text-transform:uppercase; font:700 12px Arial,sans-serif; } h1,h2 { margin:0; color:var(--navy); }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; } .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:22px; } .card p { margin:0 0 10px; color:#71818c; font:700 13px Arial,sans-serif; } .card strong { font-size:38px; color:var(--navy); }
+    .panel { background:#fff; border:1px solid var(--border); border-radius:8px; overflow:hidden; } .panel-head { display:flex; justify-content:space-between; align-items:center; min-height:72px; padding:16px 20px; border-bottom:1px solid #edf1f4; } .panel-head h2 { font-size:20px; }
+    .button { display:inline-block; border:0; border-radius:6px; background:var(--blue); color:#fff; text-decoration:none; padding:10px 14px; font:700 13px Arial,sans-serif; } .clear { background:#edf3f7; color:var(--navy); }
+    .filters { display:grid; grid-template-columns:minmax(220px,2fr) 150px 150px auto; gap:10px; align-items:end; padding:14px 20px; border-bottom:1px solid #edf1f4; } .filters label { display:grid; gap:6px; color:#71818c; font:700 12px Arial,sans-serif; } .filters input,.filters select { min-height:40px; border:1px solid #cad6df; border-radius:6px; padding:8px 10px; background:#fff; }
+    .table-wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; } th,td { padding:14px 16px; border-bottom:1px solid #edf1f4; text-align:left; } th { color:#71818c; font:700 12px Arial,sans-serif; text-transform:uppercase; } .status { display:inline-block; min-width:66px; padding:5px 8px; border-radius:999px; text-align:center; font:700 12px Arial,sans-serif; }.online { background:#daf1e7;color:#176c50}.offline{background:#f5dfdc;color:#9a4039}
+    .empty { padding:48px 20px; text-align:center; color:#71818c; }
+    @media(max-width:800px){.cards{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.topbar{padding:0 16px}.topbar nav{gap:10px}} @media(max-width:480px){.cards{grid-template-columns:1fr}.topbar{align-items:flex-start;height:auto;padding:14px 16px}.topbar nav{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="{% url 'dashboard' %}">NetPulse</a><nav><a href="{% url 'dashboard' %}">Overview</a><a href="{% url 'device_list' %}">Inventory</a><a href="{% url 'admin:index' %}">Admin</a></nav></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

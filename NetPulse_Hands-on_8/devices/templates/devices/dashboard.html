@@ -1,0 +1,15 @@
+{% extends "devices/base.html" %}
+{% block title %}NetPulse Dashboard{% endblock %}
+{% block content %}
+<div class="page-title"><p>Network Operations</p><h1>Device Overview</h1></div>
+<section class="cards" aria-label="Device totals">
+  <article class="card"><p>Total Devices</p><strong>{{ total_devices }}</strong></article>
+  <article class="card"><p>Online Devices</p><strong>{{ online_devices }}</strong></article>
+  <article class="card"><p>Offline Devices</p><strong>{{ offline_devices }}</strong></article>
+  <article class="card"><p>Locations</p><strong>{{ location_count }}</strong></article>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><p style="margin:0 0 4px;color:#71818c;font:700 12px Arial">Fleet</p><h2>Device Inventory</h2></div><a class="button" href="{% url 'admin:devices_device_add' %}">+ Add Device</a></div>
+  <div style="padding:20px"><p style="margin:0">Use inventory search and filters to inspect the device fleet.</p><p style="margin:8px 0 0"><a class="button clear" href="{% url 'device_list' %}">Open Inventory</a></p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NetPulse Hands-on 6 - Submission Evidence</title>
+  <style>
+    :root { color-scheme: light; font-family: "Courier New", monospace; }
+    body { margin: 0; background: #eef3f0; color: #18322b; }
+    main { width: min(1100px, calc(100% - 48px)); margin: 24px auto; display: grid; gap: 16px; }
+    section { background: #fff; border: 1px solid #d8e3dd; border-radius: 8px; overflow: hidden; }
+    h1 { margin: 20px 24px 8px; font-family: Georgia, serif; }
+    h2 { margin: 0; padding: 14px 18px; background: #18322b; color: #fff; font-size: 16px; }
+    pre { margin: 0; padding: 18px; white-space: pre-wrap; line-height: 1.6; }
+    .pass { color: #19765a; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NetPulse Hands-on 6 - Submission Evidence</h1>
+    <section>
+      <h2>1. Backend Registration and React Success</h2>
+      <pre>POST /devices: HTTP 201
+RTR-108 / Pune-Edge-Router
+192.168.80.12 / online
+Duplicate RTR-107 submission: HTTP 409
+Final dashboard: 18 total / 14 online / 4 offline</pre>
+    </section>
+    <section>
+      <h2>2. Search and Filters</h2>
+      <pre>Search Chennai: 1 matching device
+Status Offline: offline devices only
+Device Type Router: router devices only
+Clear Filters: restored all 18 devices
+Summary cards remained full-inventory counts</pre>
+    </section>
+    <section>
+      <h2>3. Test and Build Evidence</h2>
+      <pre><span class="pass">24 passed</span>, 1 warning
+
+npm run build
+17 modules transformed
+<span class="pass">built successfully</span>
+
+Git commit: f6b2daf</pre>
+    </section>
+  </main>
+</body>
+</html>
